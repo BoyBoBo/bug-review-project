@@ -6,6 +6,8 @@
 
 import { Task } from "@/types";
 import { useState } from "react";
+import CommentList from "@/components/CommentList";
+import CommentForm from "@/components/CommentForm";
 
 interface TaskItemProps {
   task: Task;
@@ -35,6 +37,9 @@ export default function TaskItem({
   onEdit,
 }: TaskItemProps) {
   const [isExpanded, setIsExpanded] = useState(false);
+  // BUG: refreshTrigger state is defined but CommentList doesn't use it
+  // (missing dependency in CommentList's useEffect)
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
 
   // BUG: Direct mutation of the task object — React state should be immutable
   // This mutates the prop directly, which can cause subtle bugs
@@ -93,6 +98,23 @@ export default function TaskItem({
                     ))}
                   </div>
                 )}
+
+                {/* Comments section */}
+                <div className="border-t border-gray-200 dark:border-gray-600 pt-3">
+                  <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                    Comments
+                  </h4>
+                  <CommentList
+                    taskId={task.taskId}
+                    refreshTrigger={refreshTrigger}
+                  />
+                  <CommentForm
+                    taskId={task.taskId}
+                    onCommentAdded={() =>
+                      setRefreshTrigger((prev) => prev + 1)
+                    }
+                  />
+                </div>
               </div>
             )}
           </div>

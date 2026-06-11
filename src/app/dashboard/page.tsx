@@ -1,9 +1,10 @@
 // ============================================================
-// Dashboard Page
+// Dashboard Page - Task management + Analytics
 // ============================================================
 
 import { AuthProvider } from "@/components/AuthProvider";
 import TaskList from "@/components/TaskList";
+import DashboardAnalytics from "@/components/DashboardAnalytics";
 
 export default function DashboardPage() {
   return (
@@ -20,6 +21,10 @@ export default function DashboardPage() {
           </div>
         </div>
 
+        {/* Analytics overview section */}
+        <DashboardAnalytics />
+
+        {/* Task management section */}
         <TaskList />
       </div>
     </AuthProvider>
