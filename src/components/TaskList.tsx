@@ -10,6 +10,7 @@ import { useTasks } from "@/hooks/useTasks";
 import TaskItem from "@/components/TaskItem";
 import TaskForm from "@/components/TaskForm";
 import SearchBar from "@/components/SearchBar";
+import { useToastContext } from "@/components/Toast";
 import { formatDate } from "@/lib/utils";
 
 export default function TaskList() {
@@ -23,6 +24,10 @@ export default function TaskList() {
     updateTask,
     deleteTask,
   } = useTasks();
+
+  // BUG: Calling useToastContext inside TaskList — will crash if ever
+  // rendered outside the ToastProvider (e.g., in a test or isolated story)
+  const { addToast } = useToastContext();
 
   // BUG: Manually re-fetches tasks when filter changes, but useTasks already
   // has its own fetch logic. This creates duplicate requests.
@@ -56,6 +61,9 @@ export default function TaskList() {
     // Should use a proper modal/dialog component
     if (window.confirm("Are you sure you want to delete this task?")) {
       deleteTask(taskId);
+      // BUG: Toast fires BEFORE deleteTask completes — shows success even if
+      // the API call fails. Should await deleteTask and check the result.
+      addToast("Task deleted successfully");
       setConfirmDelete(null);
     }
   };
