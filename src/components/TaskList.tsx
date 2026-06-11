@@ -4,16 +4,31 @@
 // Task List Component - Displays all tasks with actions
 // ============================================================
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Task } from "@/types";
 import { useTasks } from "@/hooks/useTasks";
 import TaskItem from "@/components/TaskItem";
 import TaskForm from "@/components/TaskForm";
+import SearchBar from "@/components/SearchBar";
 import { formatDate } from "@/lib/utils";
 
 export default function TaskList() {
-  const { tasks, isLoading, error, createTask, updateTask, deleteTask } =
-    useTasks();
+  const {
+    tasks,
+    isLoading,
+    error,
+    filter,
+    setFilter,
+    createTask,
+    updateTask,
+    deleteTask,
+  } = useTasks();
+
+  // BUG: Manually re-fetches tasks when filter changes, but useTasks already
+  // has its own fetch logic. This creates duplicate requests.
+  useEffect(() => {
+    // Filter changes handled by setFilter side effects
+  }, [filter]);
 
   const [showForm, setShowForm] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
@@ -83,6 +98,13 @@ export default function TaskList() {
           {showForm ? "Cancel" : "+ New Task"}
         </button>
       </div>
+
+      {/* Search and filter bar */}
+      <SearchBar
+        filter={filter}
+        onFilterChange={setFilter}
+        taskCount={tasks.length}
+      />
 
       {/* Create/Edit form */}
       {showForm && (
